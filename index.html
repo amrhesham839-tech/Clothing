@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نيو ستار | إدارة المصنع</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#F3F5F9;--sf:#fff;--ink:#0E1A33;--mute:#5E6A82;--line:#E2E7F0;--pr:#2447C5;--prd:#1B38A0;--prs:#EAEFFC;--ok:#0F7A56;--oks:#DFF4EC;--wn:#B45309;--wns:#FDF0DC;--bd:#B42318;--bds:#FCE8E6;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+.top{background:var(--ink);color:#fff;height:58px;padding:0 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--pr);display:grid;place-items:center;font-weight:700;font-size:18px}
+.top b{font-size:17px}.top .sp{flex:1}.who{font-size:13px;color:#B8C3DC;text-align:left;line-height:1.3}.who b{display:block;color:#fff;font-size:14px;font-weight:600}
+.top .btn.ghost{color:#C9D3EC}.top .btn.ghost:hover{background:#1E2D4F}
+nav{display:flex;gap:6px;max-width:1040px;margin:14px auto 0;padding:0 16px}
+nav button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:9px 16px;border-radius:10px;color:var(--mute);font-weight:500;cursor:pointer;min-height:44px}
+nav button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{background:#E6EAF3}nav button.on{background:var(--sf);color:var(--pr);font-weight:700;box-shadow:0 1px 3px rgba(14,26,51,.12)}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 40px}
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+.ph h1{margin:0;font-size:23px;flex:1;line-height:1.3}.ph .sub{color:var(--mute);font-size:14px;width:100%;order:3;margin-top:-6px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px;box-shadow:0 1px 2px rgba(14,26,51,.04)}
+.card>h2{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:10px}
+.card>h2:after{content:"";flex:1;border-top:2px dashed var(--line)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}.stat span{color:var(--mute);font-size:13px}.stat b{display:block;font-size:22px;line-height:1.3}
+.stat.wn{background:var(--wns);border-color:#F3D9AE}.stat.wn b{color:var(--wn)}
+.fg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--mute);font-weight:500}
+input,select{padding:10px 12px;border:1px solid #CBD2E1;border-radius:10px;background:#fff;color:var(--ink);min-height:44px;width:100%}
+input:focus,select:focus{outline:3px solid #BCCBFA;border-color:var(--pr)}
+input:disabled{background:#F1F3F8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--pr);background:var(--pr);color:#fff;padding:9px 18px;border-radius:10px;font-weight:600;cursor:pointer;min-height:44px;white-space:nowrap}
+.btn:hover{background:var(--prd)}.btn:focus-visible{outline:3px solid #BCCBFA;outline-offset:2px}
+.btn.sec{background:#fff;color:var(--pr)}.btn.sec:hover{background:var(--prs)}
+.btn.dng{background:#fff;color:var(--bd);border-color:#E9B4AE}.btn.dng:hover{background:var(--bds)}
+.btn.ghost{background:none;border-color:transparent;color:var(--pr)}.btn.ghost:hover{background:var(--prs)}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:13.5px}
+.btn:disabled{opacity:.5}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{color:var(--mute);font-weight:600;font-size:13px;text-align:right;padding:10px 10px;background:#F7F9FC;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid #EEF1F6;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:#F5F8FF}
+tr.off td{color:#99A2B5;text-decoration:line-through}
+.num{font-variant-numeric:tabular-nums}.acts{text-align:left;white-space:nowrap}
+.tag{display:inline-block;padding:1px 11px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--prs);color:var(--pr)}
+.tag.ok{background:var(--oks);color:var(--ok)}.tag.wn{background:var(--wns);color:var(--wn)}.tag.bd{background:var(--bds);color:var(--bd)}.tag.gr{background:#EEF1F6;color:var(--mute)}
+.bar2{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bar2 label{flex:1 1 200px}
+.empty{text-align:center;padding:34px 12px;color:var(--mute)}.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}.empty .btn{margin-top:12px}
+.big{font-size:28px;font-weight:700;line-height:1.3}.mt{color:var(--mute);font-size:13.5px}
+.back{color:var(--pr);text-decoration:none;font-weight:600;display:inline-block;margin-bottom:6px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;z-index:30;max-width:92%;display:none;box-shadow:0 6px 20px rgba(14,26,51,.3)}
+#toast.bd{background:var(--bd)}
+#pb{position:fixed;top:0;left:0;right:0;height:3px;background:var(--pr);display:none;z-index:40}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);box-shadow:0 20px 50px rgba(14,26,51,.35);color:var(--ink)}
+dialog::backdrop{background:rgba(14,26,51,.5)}
+dialog form{padding:20px}dialog h3{margin:0 0 14px;font-size:18px}.da{display:flex;gap:10px;margin-top:18px}.da .btn{flex:1}
+.lg{max-width:400px;margin:9vh auto;padding:0 16px}.lg .card{padding:24px}.lg h1{font-size:22px;margin:12px 0 4px}
+.lg .logo{width:48px;height:48px;font-size:24px;color:#fff}
+@media(max-width:700px){
+ #toast{bottom:84px}
+ .top .who{display:none}
+ nav{position:fixed;bottom:0;left:0;right:0;margin:0;padding:6px 8px;background:var(--sf);border-top:1px solid var(--line);z-index:6;justify-content:space-around}
+ nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px;flex:1;min-height:52px}nav button.on{box-shadow:none;background:var(--prs)}
+ main{padding-bottom:90px}.ph h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<div id="app"></div>
+<script>
+const sb=supabase.createClient('https://rqnfmemzmaivsahkriqd.supabase.co','sb_publishable_8Q4VfTO94KJdSNpuTv9vaA_aylMn95F');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const qty=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:3});
+const ST={draft:['مسودة','gr'],approved:['معتمدة، بانتظار الاستلام',''],partially_received:['استلام جزئي','wn'],received:['تم الاستلام','ok'],cancelled:['ملغاة','bd']};
+const KIND={fabric:'قماش',accessory:'إكسسوار'};
+let S={perms:new Set(),owner:false,tab:null,key:null};
+const can=p=>S.owner||S.perms.has(p);
+const uid=()=>crypto.randomUUID();
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(m,bad){document.querySelectorAll('#toast').forEach(x=>x.remove());const t=document.createElement('div');t.id='toast';t.textContent=m;t.className=bad?'bd':'';t.style.display='block';(document.querySelector('dialog[open]')||document.body).appendChild(t);setTimeout(()=>t.remove(),bad?6500:2600)}
+function errMsg(e){if(e.code==='23505')return'هذا الاسم أو الكود مستخدم من قبل';if(e.code==='42501')return'غير مسموح بهذه العملية';return e.message||'حدث خطأ غير متوقع'}
+async function run(fn){$('#pb').style.display='block';try{return await fn()}catch(e){toast(errMsg(e),true)}finally{$('#pb').style.display='none'}}
+async function q(p){const{data,error}=await p;if(error)throw error;return data}
+const rpc=(n,a)=>q(sb.rpc(n,a));
+const val=id=>$('#'+id).value;
+const num=id=>parseFloat(val(id))||0;
+const V=h=>{const v=$('#v');v.oninput=null;v.innerHTML=h};
+const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(o=>`<option value="${esc(o[0])}"${o[0]==cur?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+const fld=(l,n,v='',a='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${a}></label>`;
+const selN=(l,n,o,c)=>`<label>${l}<select name="${n}">${o.map(x=>`<option value="${esc(x[0])}"${x[0]==c?' selected':''}>${esc(x[1])}</option>`).join('')}</select></label>`;
+const ph=(t,sub,act)=>`<div class="ph"><h1>${t}</h1>${act||''}${sub?`<div class="sub">${sub}</div>`:''}</div>`;
+const empty=(t,m,b)=>`<div class="empty"><b>${t}</b>${m}${b||''}</div>`;
+/* نافذة حوار موحدة: عنوان، محتوى، زر تأكيد، دالة تنفيذ تستقبل بيانات النموذج */
+function dlg(title,body,ok,fn,danger){
+  const d=document.createElement('dialog');
+  d.innerHTML=`<form method="dialog"><h3>${title}</h3>${body}<div class="da"><button class="btn ${danger?'dng':''}" id="dok">${ok}</button><button type="button" class="btn sec" id="dcx">إلغاء</button></div></form>`;
+  document.body.appendChild(d);d.showModal();d.onclose=()=>d.remove();
+  const f=d.querySelector('form'),first=f.querySelector('input,select');if(first)first.focus();
+  d.querySelector('#dcx').onclick=()=>d.close();
+  d.querySelector('#dok').onclick=async e=>{e.preventDefault();const b=e.currentTarget;b.disabled=true;
+    try{await fn(Object.fromEntries(new FormData(f)));d.close()}catch(x){toast(errMsg(x),true)}finally{b.disabled=false}};
+}
+const ask=(msg,ok,fn)=>dlg('تأكيد',`<p>${msg}</p>`,ok,fn,true);
+const askWhy=(msg,ok,fn)=>dlg('تأكيد',`<p>${msg}</p>${fld('السبب (إلزامي)','reason','','required')}`,ok,async f=>{if(!(f.reason||'').trim())throw{message:'اكتب السبب'};await fn(f.reason.trim())},true);
+
+/* ---------- الدخول ---------- */
+function loginView(signup){
+  $('#app').innerHTML=`<div class="lg"><div class="card"><div class="logo">ن</div><h1>نيو ستار</h1><p class="mt">${signup?'أنشئ حسابك. يحتاج تفعيلًا من المالك قبل الاستخدام.':'سجّل دخولك لإدارة المصنع.'}</p>
+  <form id="lf" class="fg" style="grid-template-columns:1fr">${signup?'<label>الاسم<input id="nm" autocomplete="name"></label>':''}
+  <label>البريد الإلكتروني<input id="em" type="email" autocomplete="email" dir="ltr"></label>
+  <label>كلمة المرور<input id="pw" type="password" autocomplete="${signup?'new-password':'current-password'}" dir="ltr"></label>
+  <button class="btn" id="go">${signup?'إنشاء الحساب':'دخول'}</button></form>
+  <p class="mt" style="margin-bottom:0"><a href="#" id="sw">${signup?'لدي حساب بالفعل':'إنشاء حساب جديد'}</a></p></div></div>`;
+  $('#sw').onclick=e=>{e.preventDefault();loginView(!signup)};
+  $('#lf').onsubmit=e=>{e.preventDefault();run(async()=>{
+    const email=val('em').trim(),password=val('pw');
+    if(!email||password.length<6)throw{message:'اكتب البريد وكلمة مرور من 6 أحرف على الأقل'};
+    if(signup){const{error}=await sb.auth.signUp({email,password,options:{data:{full_name:val('nm').trim()}}});if(error)throw error;toast('تم إنشاء الحساب. انتظر تفعيل المالك ثم سجّل دخولك.');loginView(false)}
+    else{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw{message:'البريد أو كلمة المرور غير صحيحة'};await boot()}})};
+}
+async function boot(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session)return loginView(false);
+  const p=await q(sb.from('profiles').select('full_name,active,role_id,roles(name,is_owner)').eq('id',session.user.id).single());
+  if(!p.active||!p.role_id){
+    $('#app').innerHTML=`<div class="lg"><div class="card"><div class="logo">ن</div><h1>حسابك بانتظار التفعيل</h1><p class="mt">يحدد المالك دورك ثم يفعّل الحساب. جرّب مرة أخرى بعد التفعيل.</p><button class="btn sec" id="lo">تسجيل الخروج</button></div></div>`;
+    $('#lo').onclick=()=>sb.auth.signOut().then(boot);return;
+  }
+  S.owner=!!p.roles?.is_owner;S.p=p;
+  if(!S.owner){const rp=await q(sb.from('role_permissions').select('permission_code').eq('role_id',p.role_id));S.perms=new Set(rp.map(x=>x.permission_code))}
+  shell();
+}
+const IC={stock:'M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10',sup:'M1 6h13v10H1z M14 9h4l4 4v3h-8z M6 19a2 2 0 100-4 2 2 0 000 4 M18 19a2 2 0 100-4 2 2 0 000 4',buy:'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z M9 8h6 M9 12h6',users:'M20 21a8 8 0 10-16 0 M12 13a4 4 0 100-8 4 4 0 000 8',models:'M20 7l-8-4-8 4 3 4 2-1v10h6V10l2 1z',orders:'M3 21h18 M5 21V8l5 3V8l5 3V4h4v17'};
+const TABS=[['stock','المخزون','materials.view',viewStock],['sup','الموردون','suppliers.view',viewSup],['buy','المشتريات','purchases.view',viewBuy],['models','الموديلات','models.view',viewModels],['orders','الإنتاج','orders.view',viewOrders],['users','المستخدمون','users.manage',viewUsers]];
+function shell(){
+  const tabs=TABS.filter(t=>can(t[2]));
+  S.tab=S.tab&&tabs.find(t=>t[0]===S.tab)?S.tab:tabs[0]?.[0];
+  $('#app').innerHTML=`<div class="top"><div class="logo">ن</div><b>نيو ستار</b><div class="sp"></div><div class="who"><b>${esc(S.p.full_name)}</b>${esc(S.p.roles.name)}</div><button class="btn ghost sm" id="pwb">كلمة المرور</button><button class="btn ghost sm" id="lo">خروج</button></div>
+  <nav>${tabs.map(t=>`<button data-t="${t[0]}" class="${t[0]===S.tab?'on':''}"><svg viewBox="0 0 24 24"><path d="${IC[t[0]]}"/></svg>${t[1]}</button>`).join('')}</nav><main id="v"></main>`;
+  $('#lo').onclick=()=>{S={perms:new Set(),owner:false};sb.auth.signOut().then(boot)};
+  $('#pwb').onclick=pwDlg;
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;shell()});
+  const t=tabs.find(t=>t[0]===S.tab);
+  if(t)run(()=>t[3]());else $('#v').innerHTML=empty('لا توجد شاشات متاحة','دورك الحالي ليس له صلاحيات بعد. تواصل مع المالك.');
+}
+function pwDlg(){dlg('تغيير كلمة المرور',`<div class="fg" style="grid-template-columns:1fr"><label>كلمة المرور الجديدة (8 أحرف على الأقل)<input name="a" type="password" autocomplete="new-password" dir="ltr"></label><label>تأكيد كلمة المرور<input name="b" type="password" autocomplete="new-password" dir="ltr"></label></div>`,'حفظ',async f=>{
+  if((f.a||'').length<8)throw{message:'كلمة المرور لازم تكون 8 أحرف على الأقل'};
+  if(f.a!==f.b)throw{message:'كلمتا المرور غير متطابقتين'};
+  if(!/[A-Za-z\u0600-\u06FF]/.test(f.a)||!/\d/.test(f.a))throw{message:'كلمة المرور لازم تحتوي على حروف وأرقام معًا'};
+  const{error}=await sb.auth.updateUser({password:f.a});if(error)throw error;toast('تم تغيير كلمة المرور')})}
+
+/* ---------- المخزون ---------- */
+const matForm=m=>`<div class="fg">${fld('اسم الخامة','name',m?.name,'required')}${selN('النوع','kind',Object.entries(KIND),m?.kind)}${fld('الوحدة','unit',m?.unit,'required placeholder="كيلو، متر، قطعة"')}${fld('حد التنبيه (ينبّهك عند الوصول له)','min_qty',m?m.min_qty:0,'type="number" min="0" step="0.001"')}</div>`;
+const matVals=f=>{if(!(f.name||'').trim()||!(f.unit||'').trim())throw{message:'اكتب اسم الخامة ووحدتها'};return{name:f.name.trim(),unit:f.unit.trim(),kind:f.kind,min_qty:parseFloat(f.min_qty)||0}};
+async function viewStock(show){
+  const all=await q(sb.from('material_stock').select('*').order('name'));
+  const rows=all.filter(r=>show==='off'?!r.active:r.active),low=all.filter(r=>r.active&&r.is_low).length;
+  V(`${ph('المخزون','الأرصدة محسوبة من حركات المخزن، وأي تعديل يُسجَّل باسمك.',can('materials.manage')?'<button class="btn" id="ma">＋ خامة جديدة</button>':'')}
+  <div class="grid" style="margin-bottom:16px"><div class="stat"><span>عدد الخامات</span><b>${all.filter(r=>r.active).length}</b></div><div class="stat ${low?'wn':''}"><span>تحت حد التنبيه</span><b>${low}</b></div></div>
+  <div class="card"><div class="bar2"><label>بحث<input id="fs" placeholder="اكتب اسم الخامة"></label>${can('materials.manage')?`<label>عرض${sel('sh',[['on','الخامات الحالية'],['off','المحذوفة']],show||'on')}</label>`:''}</div>
+  ${rows.length?`<div class="tw"><table><thead><tr><th>الخامة</th><th>النوع</th><th>الوحدة</th><th>الفعلي</th><th>المحجوز</th><th>المتاح</th><th></th><th></th></tr></thead><tbody id="tb">${rows.map(r=>`<tr class="${r.active?'':'off'}" data-n="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${KIND[r.kind]||''}</td><td>${esc(r.unit)}</td><td class="num">${qty(r.on_hand)}</td><td class="num">${qty(r.reserved)}</td><td class="num"><b>${qty(r.available)}</b></td><td>${r.is_low?'<span class="tag wn">تحت الحد</span>':''}</td><td class="acts">${can('materials.manage')?(r.active?`<button class="btn ghost sm" data-e="${r.material_id}">تعديل</button><button class="btn ghost sm" data-d="${r.material_id}" style="color:var(--bd)">حذف</button>`:`<button class="btn ghost sm" data-r="${r.material_id}">استرجاع</button>`):''}</td></tr>`).join('')}</tbody></table></div>`:empty(show==='off'?'لا توجد خامات محذوفة':'لا توجد خامات بعد','ابدأ بإضافة أول خامة (قماش أو إكسسوار).',can('materials.manage')&&show!=='off'?'<br><button class="btn" id="ma2">＋ إضافة خامة</button>':'')}</div>`);
+  const reload=()=>viewStock($('#sh')?val('sh'):show);
+  const add=()=>dlg('خامة جديدة',matForm(),'حفظ الخامة',async f=>{await q(sb.from('materials').insert(matVals(f)));toast('تمت إضافة الخامة');await reload()});
+  [$('#ma'),$('#ma2')].forEach(b=>b&&(b.onclick=add));
+  if($('#fs'))$('#fs').oninput=e=>document.querySelectorAll('#tb tr[data-n]').forEach(r=>r.style.display=r.dataset.n.includes(e.target.value.trim())?'':'none');
+  if($('#sh'))$('#sh').onchange=()=>run(reload);
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const m=all.find(x=>x.material_id===b.dataset.e);dlg('تعديل الخامة',matForm(m),'حفظ التعديل',async f=>{await q(sb.from('materials').update(matVals(f)).eq('id',m.material_id));toast('تم حفظ التعديل');await reload()})});
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const m=all.find(x=>x.material_id===b.dataset.d);ask(`حذف الخامة «${esc(m.name)}»؟ ستختفي من القوائم، وتبقى في سجلات الفواتير والحركات القديمة. لا يمكن حذف خامة لها رصيد في المخزن.`,'نعم، احذف',async()=>{await q(sb.from('materials').update({active:false}).eq('id',m.material_id));toast('تم الحذف');await reload()})});
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>run(async()=>{await q(sb.from('materials').update({active:true}).eq('id',b.dataset.r));toast('تم استرجاع الخامة');await reload()}));
+}
+
+/* ---------- الموردون ---------- */
+const supForm=s=>`<div class="fg">${fld('اسم المورد','name',s?.name,'required')}${fld('التليفون','phone',s?.phone,'dir="ltr"')}${fld('العنوان','address',s?.address)}</div>`;
+const supVals=f=>{if(!(f.name||'').trim())throw{message:'اكتب اسم المورد'};return{name:f.name.trim(),phone:(f.phone||'').trim()||null,address:(f.address||'').trim()||null}};
+async function viewSup(){
+  const rows=await q(sb.from('suppliers').select('id,name,phone,address,active').eq('active',true).order('name'));
+  V(`${ph('الموردون','اضغط على المورد لعرض كشف حسابه ودفعاته.',can('suppliers.manage')?'<button class="btn" id="sa">＋ مورد جديد</button>':'')}
+  <div class="card">${rows.length?`<div class="tw"><table><thead><tr><th>المورد</th><th>التليفون</th><th>العنوان</th></tr></thead><tbody>${rows.map(r=>`<tr class="click" data-id="${r.id}"><td><b>${esc(r.name)}</b></td><td dir="ltr" style="text-align:right">${esc(r.phone)}</td><td>${esc(r.address)}</td></tr>`).join('')}</tbody></table></div>`:empty('لا يوجد موردون بعد','أضف أول مورد لتبدأ تسجيل المشتريات.',can('suppliers.manage')?'<br><button class="btn" id="sa2">＋ إضافة مورد</button>':'')}</div>`);
+  const add=()=>dlg('مورد جديد',supForm(),'حفظ المورد',async f=>{await q(sb.from('suppliers').insert(supVals(f)));toast('تمت إضافة المورد');await viewSup()});
+  [$('#sa'),$('#sa2')].forEach(b=>b&&(b.onclick=add));
+  document.querySelectorAll('tr.click').forEach(r=>r.onclick=()=>run(()=>supDetail(rows.find(x=>x.id===r.dataset.id))));
+}
+async function supDetail(s){
+  const id=s.id,st=can('purchases.view')?await rpc('supplier_statement',{p_supplier:id}):[];
+  const pays=can('purchases.view')?await q(sb.from('supplier_payments').select('id,amount,paid_at,method,notes,reverses_id,auto').eq('supplier_id',id).order('paid_at',{ascending:false})):[];
+  const rev=new Set(pays.filter(p=>p.reverses_id).map(p=>p.reverses_id)),manual=pays.filter(p=>!p.auto&&!p.reverses_id&&p.amount>0&&!rev.has(p.id));
+  const bal=st.length?Number(st[st.length-1].balance):0,M={cash:'خزنة',bank:'بنك',wallet:'محفظة'};
+  V(`<a href="#" class="back" id="bk">← كل الموردين</a>${ph(esc(s.name),esc(s.phone||''),`${can('purchases.pay')?'<button class="btn" id="pa">＋ تسجيل دفعة</button>':''}${can('suppliers.manage')?'<button class="btn sec" id="se">تعديل</button><button class="btn dng" id="sd">حذف</button>':''}`)}
+  <div class="grid" style="margin-bottom:16px"><div class="stat ${bal>0?'wn':''}"><span>${bal>0?'مستحق للمورد':bal<0?'رصيد لنا عند المورد':'الحساب متزن'}</span><b class="num">${money(Math.abs(bal))} جنيه</b></div></div>
+  ${manual.length?`<div class="card"><h2>الدفعات</h2><div class="tw"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>الوسيلة</th><th>ملاحظة</th><th></th></tr></thead><tbody>${manual.map(p=>`<tr><td>${p.paid_at}</td><td class="num">${money(p.amount)}</td><td>${M[p.method]||''}</td><td>${esc(p.notes)}</td><td class="acts">${can('purchases.pay')?`<button class="btn ghost sm" data-x="${p.id}" style="color:var(--bd)">إلغاء الدفعة</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+  <div class="card"><h2>كشف الحساب</h2>${st.length?`<div class="tw"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>المستند</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>${st.map(r=>`<tr><td>${r.entry_date}</td><td>${esc(r.entry_type)}</td><td>${esc(r.ref)}</td><td class="num">${money(r.debit)}</td><td class="num">${money(r.credit)}</td><td class="num"><b>${money(r.balance)}</b></td></tr>`).join('')}</tbody></table></div>`:empty('لا توجد حركات','ستظهر هنا الفواتير والدفعات والمرتجعات.')}</div>`);
+  $('#bk').onclick=e=>{e.preventDefault();run(viewSup)};
+  const again=()=>run(()=>supDetail(s));
+  if($('#pa'))$('#pa').onclick=()=>{const k=uid();dlg(`دفعة للمورد: ${esc(s.name)}`,`<div class="fg">${fld('المبلغ','amount','','type="number" min="0" step="0.01" required')}${selN('الوسيلة','method',[['cash','خزنة'],['bank','بنك'],['wallet','محفظة']])}${fld('ملاحظة','notes')}</div>`,'تسجيل الدفعة',async f=>{
+    if(!(parseFloat(f.amount)>0))throw{message:'اكتب مبلغًا أكبر من صفر'};
+    await rpc('record_supplier_payment',{p_supplier:id,p_amount:parseFloat(f.amount),p_method:f.method,p_notes:f.notes||null,p_key:k});toast('تم تسجيل الدفعة');await again()})};
+  if($('#se'))$('#se').onclick=()=>dlg('تعديل المورد',supForm(s),'حفظ التعديل',async f=>{const v=supVals(f);await q(sb.from('suppliers').update(v).eq('id',id));Object.assign(s,v);toast('تم حفظ التعديل');await again()});
+  if($('#sd'))$('#sd').onclick=()=>ask(`حذف المورد «${esc(s.name)}»؟ سيختفي من القوائم وتبقى فواتيره ودفعاته في السجل. لا يمكن حذف مورد عليه رصيد.`,'نعم، احذف',async()=>{await q(sb.from('suppliers').update({active:false}).eq('id',id));toast('تم حذف المورد');await viewSup()});
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>askWhy('إلغاء هذه الدفعة؟ ستُسجَّل حركة عكسية ويرجع المبلغ على حساب المورد.','إلغاء الدفعة',async r=>{await rpc('reverse_supplier_payment',{p_id:b.dataset.x,p_reason:r});toast('تم إلغاء الدفعة');await again()}));
+}
+
+/* ---------- المشتريات ---------- */
+async function viewBuy(){
+  const rows=await q(sb.from('purchase_invoices').select('id,code,invoice_date,status,total,payment_type,suppliers(name)').order('created_at',{ascending:false}).limit(200));
+  V(`${ph('المشتريات','فواتير الشراء من الموردين، من الإنشاء حتى الاستلام.',can('purchases.create')?'<button class="btn" id="nw">＋ فاتورة شراء جديدة</button>':'')}
+  <div class="card"><div class="bar2"><label>بحث<input id="fs" placeholder="رقم الفاتورة أو اسم المورد"></label><label>الحالة${sel('fst',[['','الكل'],...Object.entries(ST).map(([k,v])=>[k,v[0]])])}</label></div>
+  ${rows.length?`<div class="tw"><table><thead><tr><th>الرقم</th><th>المورد</th><th>التاريخ</th><th>الدفع</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody id="tb">${rows.map(r=>`<tr class="click" data-id="${r.id}" data-s="${r.status}" data-n="${esc(r.code+' '+(r.suppliers?.name||''))}"><td><b>${esc(r.code)}</b></td><td>${esc(r.suppliers?.name)}</td><td>${r.invoice_date}</td><td>${r.payment_type==='cash'?'نقدي':'آجل'}</td><td class="num">${money(r.total)}</td><td><span class="tag ${ST[r.status][1]}">${ST[r.status][0]}</span></td></tr>`).join('')}</tbody></table></div>`:empty('لا توجد فواتير بعد','سجّل أول فاتورة شراء لتدخل الخامات المخزن.',can('purchases.create')?'<br><button class="btn" id="nw2">＋ فاتورة جديدة</button>':'')}</div>`);
+  const flt=()=>{const t=val('fs').trim(),s=val('fst');document.querySelectorAll('#tb tr').forEach(r=>r.style.display=(!t||r.dataset.n.includes(t))&&(!s||r.dataset.s===s)?'':'none')};
+  $('#fs').oninput=flt;$('#fst').onchange=flt;
+  document.querySelectorAll('tr.click').forEach(r=>r.onclick=()=>run(()=>invDetail(r.dataset.id)));
+  [$('#nw'),$('#nw2')].forEach(b=>b&&(b.onclick=()=>run(()=>invForm())));
+}
+async function invForm(inv){
+  const[sups,mats]=await Promise.all([q(sb.from('suppliers').select('id,name').eq('active',true).order('name')),q(sb.from('materials').select('id,name,unit').eq('active',true).order('name'))]);
+  if(!sups.length||!mats.length){toast('أضف مورد وخامة أولًا قبل إنشاء فاتورة',true);return}
+  S.key=uid();let n=0;const edit=!!inv;
+  const line=it=>{const i=n++;return`<tr data-i="${i}"><td style="min-width:200px">${sel('m'+i,mats.map(m=>[m.id,m.name+' ('+m.unit+')']),it?.material_id)}</td><td><input id="q${i}" type="number" min="0" step="0.001" style="width:110px" value="${it?it.qty:''}"></td><td><input id="c${i}" type="number" min="0" step="0.01" style="width:110px" value="${it?it.unit_cost:''}"></td><td class="num" id="t${i}">0.00</td><td><button class="btn ghost sm" data-rm="${i}" style="color:var(--bd)" title="حذف البند">✕</button></td></tr>`};
+  V(`<a href="#" class="back" id="bk">← ${edit?'رجوع للفاتورة':'كل الفواتير'}</a>${ph(edit?'تعديل الفاتورة '+esc(inv.code):'فاتورة شراء جديدة')}
+  <div class="card"><h2>بيانات الفاتورة</h2><div class="fg"><label>المورد${sel('s',sups.map(s=>[s.id,s.name]),inv?.supplier_id)}</label><label>طريقة الدفع${sel('pt',[['credit','آجل'],['cash','نقدي']],inv?.payment_type)}</label><label>تاريخ الفاتورة<input id="d" type="date" value="${inv?.invoice_date||today()}"></label><label>تاريخ الاستحقاق (اختياري)<input id="du" type="date" value="${inv?.due_date||''}"></label></div></div>
+  <div class="card"><h2>البنود</h2><div class="tw"><table><thead><tr><th>الخامة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr></thead><tbody id="ls">${(inv?inv.purchase_items:[null]).map(line).join('')}</tbody></table></div><br><button class="btn sec sm" id="al">＋ إضافة بند</button></div>
+  <div class="card"><h2>الإجمالي</h2><div class="fg"><label>الخصم<input id="di" type="number" min="0" step="0.01" value="${inv?inv.discount:0}"></label><label>مصروفات الشراء (نقل وغيره)<input id="ex" type="number" min="0" step="0.01" value="${inv?inv.extra_costs:0}"></label><div class="stat"><span>إجمالي الفاتورة</span><b class="num" id="tt">0.00</b></div></div></div>
+  <div class="bar2">${edit?'<button class="btn" id="sv">حفظ التعديلات</button>':'<button class="btn sec" id="sv">حفظ كمسودة</button><button class="btn" id="ap">اعتماد الفاتورة</button>'}</div>`);
+  const calc=()=>{let s=0;document.querySelectorAll('#ls tr').forEach(r=>{const i=r.dataset.i,t=num('q'+i)*num('c'+i);s+=t;$('#t'+i).textContent=money(t)});$('#tt').textContent=money(s-num('di')+num('ex'))};
+  $('#v').oninput=calc;calc();
+  $('#v').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){if(document.querySelectorAll('#ls tr').length>1){b.closest('tr').remove();calc()}else toast('لازم يبقى بند واحد على الأقل',true)}};
+  $('#al').onclick=()=>$('#ls').insertAdjacentHTML('beforeend',line());
+  $('#bk').onclick=e=>{e.preventDefault();run(()=>edit?invDetail(inv.id):viewBuy())};
+  const save=ap=>run(async()=>{
+    const items=[];document.querySelectorAll('#ls tr').forEach(r=>{const i=r.dataset.i;if(num('q'+i)>0)items.push({material_id:val('m'+i),qty:num('q'+i),unit_cost:num('c'+i)})});
+    if(!items.length)throw{message:'أضف بندًا واحدًا على الأقل بكمية أكبر من صفر'};
+    const c={p_supplier:val('s'),p_date:val('d')||null,p_ref:null,p_notes:null,p_payment_type:val('pt'),p_due:val('du')||null,p_discount:num('di'),p_extra:num('ex'),p_items:items};
+    const id=edit?await rpc('update_purchase_invoice',{p_id:inv.id,...c}):await rpc('create_purchase_invoice',{...c,p_approve:ap,p_key:S.key});
+    toast(edit?'تم حفظ التعديلات':ap?'تم اعتماد الفاتورة':'تم حفظ المسودة');await invDetail(id);
+  });
+  $('#sv').onclick=()=>save(false);if($('#ap'))$('#ap').onclick=()=>save(true);
+}
+async function invDetail(id){
+  const inv=await q(sb.from('purchase_invoices').select('*,suppliers(name),purchase_items(id,material_id,qty,unit_cost,qty_accepted,qty_rejected,materials(name,unit))').eq('id',id).single());
+  const open=inv.purchase_items.filter(i=>i.qty-i.qty_accepted-i.qty_rejected>0);
+  const canRecv=can('purchases.receive')&&['approved','partially_received'].includes(inv.status)&&open.length;
+  const canEdit=(inv.status==='draft'&&can('purchases.create'))||(inv.status==='approved'&&can('purchases.cancel'));
+  const canCancel=['draft','approved'].includes(inv.status)&&can('purchases.cancel');
+  S.key=uid();
+  V(`<a href="#" class="back" id="bk">← كل الفواتير</a>${ph(esc(inv.code)+' <span class="tag '+ST[inv.status][1]+'">'+ST[inv.status][0]+'</span>',esc(inv.suppliers?.name)+' · '+(inv.payment_type==='cash'?'نقدي':'آجل')+' · '+inv.invoice_date,`${inv.status==='draft'&&can('purchases.create')?'<button class="btn" id="apv">اعتماد الفاتورة</button>':''}${canEdit?'<button class="btn sec" id="ed">تعديل</button>':''}${canCancel?'<button class="btn dng" id="cx">إلغاء الفاتورة</button>':''}`)}
+  <div class="card"><div class="tw"><table><thead><tr><th>الخامة</th><th>الكمية</th><th>السعر</th><th>المقبول</th><th>المرفوض</th></tr></thead><tbody>${inv.purchase_items.map(i=>`<tr><td><b>${esc(i.materials.name)}</b></td><td class="num">${qty(i.qty)} ${esc(i.materials.unit)}</td><td class="num">${money(i.unit_cost)}</td><td class="num">${qty(i.qty_accepted)}</td><td class="num">${qty(i.qty_rejected)}</td></tr>`).join('')}</tbody></table></div><br>
+  <div class="grid"><div class="stat"><span>الخصم</span><b class="num">${money(inv.discount)}</b></div><div class="stat"><span>مصروفات الشراء</span><b class="num">${money(inv.extra_costs)}</b></div><div class="stat"><span>الإجمالي</span><b class="num">${money(inv.total)}</b></div></div>${inv.cancel_reason?`<p class="mt">سبب الإلغاء: ${esc(inv.cancel_reason)}</p>`:''}</div>
+  ${canRecv?`<div class="card"><h2>استلام وفحص الخامات</h2><div class="tw"><table><thead><tr><th>الخامة</th><th>المتبقي</th><th>مقبول</th><th>مرفوض</th><th>سبب الرفض</th></tr></thead><tbody>${open.map((i,k)=>`<tr><td>${esc(i.materials.name)}</td><td class="num">${qty(i.qty-i.qty_accepted-i.qty_rejected)}</td><td><input id="a${k}" type="number" min="0" step="0.001" style="width:100px"></td><td><input id="r${k}" type="number" min="0" step="0.001" style="width:100px"></td><td><input id="w${k}" style="min-width:160px"></td></tr>`).join('')}</tbody></table></div><br><button class="btn" id="rc">تأكيد الاستلام</button></div>`:''}`);
+  $('#bk').onclick=e=>{e.preventDefault();run(viewBuy)};
+  if($('#apv'))$('#apv').onclick=()=>run(async()=>{await rpc('approve_purchase_invoice',{p_id:id});toast('تم اعتماد الفاتورة');await invDetail(id)});
+  if($('#ed'))$('#ed').onclick=()=>run(()=>invForm(inv));
+  if($('#cx'))$('#cx').onclick=()=>askWhy('إلغاء الفاتورة؟ تبقى في السجل بحالة «ملغاة» ولا تؤثر على حساب المورد.','إلغاء الفاتورة',async r=>{await rpc('cancel_purchase_invoice',{p_id:id,p_reason:r});toast('تم إلغاء الفاتورة');await invDetail(id)});
+  if($('#rc'))$('#rc').onclick=()=>run(async()=>{
+    const lines=open.map((i,k)=>({item_id:i.id,accepted:num('a'+k),rejected:num('r'+k),reason:val('w'+k)||null})).filter(l=>l.accepted>0||l.rejected>0);
+    if(!lines.length)throw{message:'اكتب الكمية المقبولة أو المرفوضة لبند واحد على الأقل'};
+    await rpc('receive_purchase_items',{p_invoice:id,p_lines:lines,p_received_at:null,p_notes:null,p_key:S.key});
+    toast('تم الاستلام وإدخال المقبول للمخزن');await invDetail(id);
+  });
+}
+
+/* ---------- الموديلات والتسعير ---------- */
+const SRC={fifo:'الدفعة الأقدم المتاحة',last_batch:'آخر دفعة',last_invoice:'آخر فاتورة شراء'};
+const KC={sewing:'خياطة وتقفيل',print:'طباعة',embroidery:'تطريز',elastic:'استيك وخرم أزرار',packaging:'تغليف',ironing:'كي',other:'بند آخر'};
+const csv=s=>[...new Set((s||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean))];
+const modForm=m=>`<div class="fg">${fld('كود الموديل','code',m?.code,'required')}${fld('اسم الموديل','name',m?.name,'required')}${fld('الألوان (افصل بفاصلة)','colors',(m?.colors||[]).join('، '))}${fld('المقاسات (افصل بفاصلة)','sizes',(m?.sizes||[]).join('، '))}${fld('ملاحظات','notes',m?.notes)}</div>`;
+async function viewModels(){
+  const ms=await q(sb.from('models').select('id,code,name,colors,sizes,model_versions(id,version_no)').eq('active',true).order('code'));
+  const cv=can('costs.view'),pr=cv?await q(sb.from('model_pricing').select('version_id,cost_total,min_price,approved_at').order('approved_at',{ascending:false})):[];
+  const last={};pr.forEach(p=>{if(!last[p.version_id])last[p.version_id]=p});
+  const cur=m=>[...m.model_versions].sort((a,b)=>b.version_no-a.version_no)[0];
+  V(`${ph('الموديلات','لكل موديل إصدارات، ولكل إصدار تركيبة خامات وتكلفة وتسعيرة.',can('models.manage')?'<button class="btn" id="mn">＋ موديل جديد</button>':'')}
+  <div class="card">${ms.length?`<div class="tw"><table><thead><tr><th>الكود</th><th>الموديل</th><th>الألوان</th><th>المقاسات</th><th>الإصدار</th>${cv?'<th>التكلفة المعتمدة</th><th>أقل سعر بيع</th>':''}</tr></thead><tbody>${ms.map(m=>{const v=cur(m),p=last[v.id];return`<tr class="click" data-id="${m.id}"><td><b>${esc(m.code)}</b></td><td>${esc(m.name)}</td><td>${m.colors.length}</td><td>${m.sizes.length}</td><td>${v.version_no}</td>${cv?`<td class="num">${p?money(p.cost_total):'—'}</td><td class="num">${p?'<b>'+money(p.min_price)+'</b>':'<span class="tag gr">لم تُسعَّر</span>'}</td>`:''}</tr>`}).join('')}</tbody></table></div>`:empty('لا توجد موديلات بعد','أضف أول موديل ثم حدد تركيبته وتكلفته.',can('models.manage')?'<br><button class="btn" id="mn2">＋ إضافة موديل</button>':'')}</div>`);
+  const add=()=>dlg('موديل جديد',modForm(),'حفظ الموديل',async f=>{if(!(f.code||'').trim()||!(f.name||'').trim())throw{message:'اكتب كود الموديل واسمه'};const id=await rpc('create_model',{p_code:f.code,p_name:f.name,p_colors:csv(f.colors),p_sizes:csv(f.sizes),p_notes:f.notes||null});toast('تمت إضافة الموديل');run(()=>modelDetail(id))});
+  [$('#mn'),$('#mn2')].forEach(b=>b&&(b.onclick=add));
+  document.querySelectorAll('tr.click').forEach(r=>r.onclick=()=>run(()=>modelDetail(r.dataset.id)));
+}
+async function modelDetail(id,vid){
+  const m=await q(sb.from('models').select('*,model_versions(id,version_no,note,locked)').eq('id',id).single());
+  const vs=[...m.model_versions].sort((a,b)=>b.version_no-a.version_no),v=vs.find(x=>x.id===vid)||vs[0];
+  const cv=can('costs.view'),edit=can('models.manage')&&!v.locked;
+  const[bom,mats]=await Promise.all([q(sb.from('bom_lines').select('id,qty_per_unit,materials(name,unit)').eq('version_id',v.id)),edit?q(sb.from('materials').select('id,name,unit').eq('active',true).order('name')):[]]);
+  const items=cv?await q(sb.from('cost_items').select('id,name,kind,amount').eq('version_id',v.id).order('name')):[];
+  const cost=cv?await rpc('model_cost',{p_version:v.id}):null;
+  const hist=cv?await q(sb.from('model_pricing').select('cost_total,profit_mode,profit_value,min_price,approved_at,note').eq('version_id',v.id).order('approved_at',{ascending:false})):[];
+  const again=()=>run(()=>modelDetail(id,v.id)),last=hist[0];
+  V(`<a href="#" class="back" id="bk">← كل الموديلات</a>${ph(esc(m.name)+' <span class="tag gr">'+esc(m.code)+'</span>',[m.colors.length?'الألوان: '+m.colors.map(esc).join('، '):'',m.sizes.length?'المقاسات: '+m.sizes.map(esc).join('، '):''].filter(Boolean).join(' · '),can('models.manage')?'<button class="btn sec" id="me">تعديل</button><button class="btn sec" id="mv">إصدار جديد</button><button class="btn dng" id="md">حذف</button>':'')}
+  <div class="card"><div class="bar2"><label>الإصدار${sel('vs',vs.map(x=>[x.id,'الإصدار '+x.version_no+(x.note?' · '+x.note:'')+(x.locked?' (مقفل)':'')]),v.id)}</label></div>${v.locked?'<p class="mt">هذا الإصدار مستخدم في أمر تشغيل فلا يُعدَّل. أنشئ إصدارًا جديدًا لأي تغيير.</p>':''}</div>
+  <div class="card"><h2>تركيبة الخامات (للوحدة الواحدة)</h2>${bom.length?`<div class="tw"><table><thead><tr><th>الخامة</th><th>الكمية للوحدة</th><th></th></tr></thead><tbody>${bom.map(b=>`<tr><td><b>${esc(b.materials.name)}</b></td><td class="num">${qty(b.qty_per_unit)} ${esc(b.materials.unit)}</td><td class="acts">${edit?`<button class="btn ghost sm" data-be="${b.id}">تعديل</button><button class="btn ghost sm" data-bd="${b.id}" style="color:var(--bd)">حذف</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:empty('لا توجد خامات في التركيبة','أضف القماش والإكسسوارات التي يستهلكها الموديل.')}
+  ${edit?`<div class="bar2" style="margin-top:12px;align-items:flex-end"><label>الخامة${sel('bm',mats.map(x=>[x.id,x.name+' ('+x.unit+')']))}</label><label>الكمية للوحدة<input id="bq" type="number" min="0" step="0.0001"></label><button class="btn sec" id="ba" style="flex:0 0 auto">＋ إضافة للتركيبة</button></div>`:''}</div>
+  ${cv?`<div class="card"><h2>بنود التكلفة الأخرى</h2>${items.length?`<div class="tw"><table><thead><tr><th>البند</th><th>النوع</th><th>المبلغ للوحدة</th><th></th></tr></thead><tbody>${items.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td>${KC[i.kind]}</td><td class="num">${money(i.amount)}</td><td class="acts">${edit?`<button class="btn ghost sm" data-ie="${i.id}">تعديل</button><button class="btn ghost sm" data-id2="${i.id}" style="color:var(--bd)">حذف</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:empty('لا توجد بنود','خياطة، طباعة، تطريز، تغليف، كي وغيرها.')}
+  ${edit?'<p><button class="btn sec" id="ia">＋ إضافة بند تكلفة</button></p>':''}</div>
+  <div class="card"><h2>التكلفة والتسعير</h2>
+  ${cost.missing.length?`<p><span class="tag bd">تنبيه</span> خامات بدون سعر شراء: ${cost.missing.map(esc).join('، ')}. سجّل لها فاتورة شراء قبل التسعير.</p>`:''}
+  <div class="tw"><table><thead><tr><th>الخامة</th><th>الكمية</th><th>السعر المستخدم</th><th>مصدر السعر</th><th>التكلفة</th></tr></thead><tbody>${cost.materials.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${qty(x.qty)} ${esc(x.unit)}</td><td class="num">${x.price==null?'—':money(x.price)}</td><td>${x.source?SRC[x.source]:'<span class="tag bd">بدون سعر</span>'}</td><td class="num">${x.line==null?'—':money(x.line)}</td></tr>`).join('')}${cost.items.map(x=>`<tr><td>${esc(x.name)}</td><td colspan="3" class="mt">${KC[x.kind]}</td><td class="num">${money(x.amount)}</td></tr>`).join('')}</tbody></table></div><br>
+  <div class="grid"><div class="stat"><span>تكلفة الخامات</span><b class="num">${money(cost.materials_total)}</b></div><div class="stat"><span>تكلفة البنود الأخرى</span><b class="num">${money(cost.items_total)}</b></div><div class="stat"><span>تكلفة الوحدة الآن</span><b class="num">${money(cost.total)}</b></div>${last?`<div class="stat ${Math.abs(last.cost_total-cost.total)>0.004?'wn':''}"><span>التكلفة المعتمدة سابقًا</span><b class="num">${money(last.cost_total)}</b></div>`:''}</div>
+  ${can('pricing.approve')&&!cost.missing.length?`<h2 style="margin-top:18px">اعتماد تسعيرة</h2><div class="fg"><label>طريقة الربح${sel('pmode',[['percent','نسبة % من التكلفة'],['amount','مبلغ ثابت للوحدة']],last?.profit_mode)}</label><label>قيمة الربح<input id="pv" type="number" min="0" step="0.01" value="${last?last.profit_value:0}"></label><label>أقل سعر بيع للوحدة (قابل للتعديل)<input id="pm" type="number" min="0" step="0.01"></label><label>ملاحظة<input id="pn"></label></div><br><button class="btn" id="pa">اعتماد التسعيرة</button> <span class="mt">تُحفظ التسعيرة بتاريخها ولا تتغير لو تغيرت أسعار الخامات.</span>`:''}</div>
+  <div class="card"><h2>سجل التسعيرات المعتمدة</h2>${hist.length?`<div class="tw"><table><thead><tr><th>التاريخ</th><th>التكلفة</th><th>الربح</th><th>أقل سعر بيع</th><th>ملاحظة</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${h.approved_at.slice(0,10)}</td><td class="num">${money(h.cost_total)}</td><td>${h.profit_mode==='percent'?qty(h.profit_value)+'%':money(h.profit_value)+' جنيه'}</td><td class="num"><b>${money(h.min_price)}</b></td><td>${esc(h.note)}</td></tr>`).join('')}</tbody></table></div>`:empty('لم تُعتمد تسعيرة بعد','')}</div>`:''}`);
+  $('#bk').onclick=e=>{e.preventDefault();run(viewModels)};
+  $('#vs').onchange=()=>run(()=>modelDetail(id,val('vs')));
+  if($('#me'))$('#me').onclick=()=>dlg('تعديل الموديل',modForm(m),'حفظ التعديل',async f=>{if(!(f.code||'').trim()||!(f.name||'').trim())throw{message:'اكتب كود الموديل واسمه'};await q(sb.from('models').update({code:f.code.trim(),name:f.name.trim(),colors:csv(f.colors),sizes:csv(f.sizes),notes:f.notes||null}).eq('id',id));toast('تم حفظ التعديل');await run(()=>modelDetail(id,v.id))});
+  if($('#mv'))$('#mv').onclick=()=>dlg('إصدار جديد',`<div class="fg">${selN('انسخ التركيبة والتكاليف من','base',[...vs.map(x=>[x.id,'الإصدار '+x.version_no]),['','بدون نسخ (إصدار فارغ)']],v.id)}${fld('ما الذي تغيّر؟ (مثال: قماش جديد)','note')}</div>`,'إنشاء الإصدار',async f=>{const nv=await rpc('create_model_version',{p_model:id,p_base:f.base||null,p_note:f.note||null});toast('تم إنشاء الإصدار الجديد');run(()=>modelDetail(id,nv))});
+  if($('#md'))$('#md').onclick=()=>ask(`حذف الموديل «${esc(m.name)}»؟ سيختفي من القوائم وتبقى بياناته في السجل.`,'نعم، احذف',async()=>{await q(sb.from('models').update({active:false}).eq('id',id));toast('تم حذف الموديل');await run(viewModels)});
+  if($('#ba'))$('#ba').onclick=()=>run(async()=>{if(!(num('bq')>0))throw{message:'اكتب كمية أكبر من صفر'};await q(sb.from('bom_lines').insert({version_id:v.id,material_id:val('bm'),qty_per_unit:num('bq')}));toast('تمت الإضافة للتركيبة');await modelDetail(id,v.id)});
+  document.querySelectorAll('[data-be]').forEach(b=>b.onclick=()=>{const x=bom.find(y=>y.id===b.dataset.be);dlg('تعديل الكمية',fld('الكمية للوحدة ('+esc(x.materials.name)+')','qty',x.qty_per_unit,'type="number" min="0" step="0.0001"'),'حفظ',async f=>{if(!(parseFloat(f.qty)>0))throw{message:'اكتب كمية أكبر من صفر'};await q(sb.from('bom_lines').update({qty_per_unit:parseFloat(f.qty)}).eq('id',x.id));toast('تم الحفظ');await modelDetail(id,v.id)})});
+  document.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>ask('حذف هذه الخامة من التركيبة؟','نعم، احذف',async()=>{await q(sb.from('bom_lines').delete().eq('id',b.dataset.bd));toast('تم الحذف');await modelDetail(id,v.id)}));
+  const itemForm=i=>`<div class="fg">${selN('نوع البند','kind',Object.entries(KC),i?.kind)}${fld('الاسم (اختياري)','name',i?.name)}${fld('المبلغ للوحدة (جنيه)','amount',i?.amount,'type="number" min="0" step="0.01" required')}</div>`;
+  const itemVals=f=>{const a=parseFloat(f.amount);if(!(a>=0))throw{message:'اكتب المبلغ'};return{kind:f.kind,name:(f.name||'').trim()||KC[f.kind],amount:a}};
+  if($('#ia'))$('#ia').onclick=()=>dlg('بند تكلفة جديد',itemForm(),'حفظ البند',async f=>{await q(sb.from('cost_items').insert({version_id:v.id,...itemVals(f)}));toast('تمت الإضافة');await modelDetail(id,v.id)});
+  document.querySelectorAll('[data-ie]').forEach(b=>b.onclick=()=>{const x=items.find(y=>y.id===b.dataset.ie);dlg('تعديل البند',itemForm(x),'حفظ',async f=>{await q(sb.from('cost_items').update(itemVals(f)).eq('id',x.id));toast('تم الحفظ');await modelDetail(id,v.id)})});
+  document.querySelectorAll('[data-id2]').forEach(b=>b.onclick=()=>ask('حذف هذا البند من التكلفة؟','نعم، احذف',async()=>{await q(sb.from('cost_items').delete().eq('id',b.dataset.id2));toast('تم الحذف');await modelDetail(id,v.id)}));
+  if($('#pa')){
+    const calc=()=>{const t=cost.total,x=num('pv');$('#pm').value=(Math.round((val('pmode')==='percent'?t*(1+x/100):t+x)*100)/100).toFixed(2)};
+    $('#pmode').onchange=calc;$('#pv').oninput=calc;calc();
+    $('#pa').onclick=()=>run(async()=>{await rpc('approve_model_pricing',{p_version:v.id,p_mode:val('pmode'),p_value:num('pv'),p_min_price:parseFloat(val('pm')),p_note:val('pn')||null});toast('تم اعتماد التسعيرة');await modelDetail(id,v.id)});
+  }
+}
+
+/* ---------- أوامر التشغيل ---------- */
+const OST={draft:['مسودة','gr'],approved:['معتمد، بانتظار الصرف',''],in_progress:['قيد التشغيل','wn'],completed:['مكتمل','ok'],cancelled:['ملغي','bd']};
+const late=o=>o.due_date&&o.due_date<today()&&['approved','in_progress'].includes(o.status);
+async function viewOrders(){
+  const rows=await q(sb.from('production_orders_v').select('id,code,model_name,model_code,version_no,total_qty,status,start_date,due_date').order('created_at',{ascending:false}).limit(200));
+  V(`${ph('أوامر التشغيل','من إنشاء الأمر وحجز الخامات حتى صرفها وتشغيلها.',can('orders.create')?'<button class="btn" id="on">＋ أمر تشغيل جديد</button>':'')}
+  <div class="card"><div class="bar2"><label>بحث<input id="fs" placeholder="رقم الأمر أو الموديل"></label><label>الحالة${sel('fst',[['','الكل'],...Object.entries(OST).map(([k,v])=>[k,v[0]])])}</label></div>
+  ${rows.length?`<div class="tw"><table><thead><tr><th>الأمر</th><th>الموديل</th><th>الكمية</th><th>البداية</th><th>التسليم</th><th>الحالة</th></tr></thead><tbody id="tb">${rows.map(r=>`<tr class="click" data-id="${r.id}" data-s="${r.status}" data-n="${esc(r.code+' '+r.model_name+' '+r.model_code)}"><td><b>${esc(r.code)}</b></td><td>${esc(r.model_name)} <span class="mt">إصدار ${r.version_no}</span></td><td class="num">${r.total_qty}</td><td>${r.start_date}</td><td>${r.due_date||'—'}</td><td><span class="tag ${OST[r.status][1]}">${OST[r.status][0]}</span>${late(r)?' <span class="tag bd">متأخر</span>':''}</td></tr>`).join('')}</tbody></table></div>`:empty('لا توجد أوامر تشغيل بعد','أنشئ أول أمر تشغيل لتحجز له الخامات.',can('orders.create')?'<br><button class="btn" id="on2">＋ أمر جديد</button>':'')}</div>`);
+  const flt=()=>{const t=val('fs').trim(),st=val('fst');document.querySelectorAll('#tb tr').forEach(r=>r.style.display=(!t||r.dataset.n.includes(t))&&(!st||r.dataset.s===st)?'':'none')};
+  $('#fs').oninput=flt;$('#fst').onchange=flt;
+  document.querySelectorAll('tr.click').forEach(r=>r.onclick=()=>run(()=>orderDetail(r.dataset.id)));
+  [$('#on'),$('#on2')].forEach(b=>b&&(b.onclick=()=>run(()=>orderForm())));
+}
+async function approveOrder(id){
+  try{await rpc('approve_production_order',{p_id:id,p_allow_shortage:false});toast('تم اعتماد الأمر وحجز الخامات');await orderDetail(id)}
+  catch(e){
+    if(S.owner&&(e.message||'').startsWith('خامات ناقصة')){
+      ask(`${esc(e.message)}.<br>تعتمد الأمر رغم النقص؟ سيُحجز المتاح فقط، ويظهر العجز في صفحة الأمر لحين توفر الخامات.`,'اعتماد رغم النقص',async()=>{await rpc('approve_production_order',{p_id:id,p_allow_shortage:true});toast('تم اعتماد الأمر (مع وجود عجز في بعض الخامات)');await orderDetail(id)});
+    }else throw e;
+  }
+}
+async function orderForm(o){
+  const ms=await q(sb.from('models').select('id,code,name,colors,sizes,model_versions(id,version_no,active)').eq('active',true).order('code'));
+  if(!ms.length){toast('أضف موديلًا أولًا قبل إنشاء أمر تشغيل',true);return}
+  S.key=uid();let n=0;const edit=!!o,M=id=>ms.find(m=>m.id===id);
+  const lo=(opts,id,cur)=>opts.length?sel(id,opts.map(x=>[x,x]),cur):`<input id="${id}" value="${esc(cur||'')}" style="width:110px" placeholder="اختياري">`;
+  const line=l=>{const m=M(val('om')),i=n++;return`<tr data-i="${i}"><td>${lo(m.colors,'lc'+i,l?.color)}</td><td>${lo(m.sizes,'ls'+i,l?.size)}</td><td><input id="lq${i}" type="number" min="1" step="1" style="width:110px" value="${l?l.qty:''}"></td><td><button class="btn ghost sm" data-rm="${i}" style="color:var(--bd)">✕</button></td></tr>`};
+  const vopts=()=>[...M(val('om')).model_versions].filter(v=>v.active).sort((a,b)=>b.version_no-a.version_no).map(v=>[v.id,'الإصدار '+v.version_no]);
+  V(`<a href="#" class="back" id="bk">← ${edit?'رجوع للأمر':'كل الأوامر'}</a>${ph(edit?'تعديل أمر '+esc(o.code):'أمر تشغيل جديد')}
+  <div class="card"><h2>بيانات الأمر</h2><div class="fg"><label>الموديل${sel('om',ms.map(m=>[m.id,m.code+' · '+m.name]),o?.model_id)}</label><label>الإصدار<select id="ov"></select></label><label>تاريخ البداية<input id="os" type="date" value="${o?.start_date||today()}"></label><label>موعد التسليم (اختياري)<input id="od" type="date" value="${o?.due_date||''}"></label><label>ملاحظات<input id="onn" value="${esc(o?.notes||'')}"></label></div></div>
+  <div class="card"><h2>الكميات (لون × مقاس)</h2><div class="tw"><table><thead><tr><th>اللون</th><th>المقاس</th><th>الكمية</th><th></th></tr></thead><tbody id="ls"></tbody></table></div><br><button class="btn sec sm" id="al">＋ إضافة سطر</button> <span class="mt">الإجمالي: <b id="tt">0</b> قطعة</span></div>
+  <div class="bar2">${edit?'<button class="btn" id="sv">حفظ التعديلات</button>':'<button class="btn sec" id="sv">حفظ كمسودة</button><button class="btn" id="ap">حفظ واعتماد وحجز الخامات</button>'}</div>`);
+  const fillV=cur=>{$('#ov').innerHTML=vopts().map(v=>`<option value="${v[0]}"${v[0]===cur?' selected':''}>${v[1]}</option>`).join('')};
+  const calc=()=>{let t=0;document.querySelectorAll('#ls tr').forEach(r=>t+=Math.max(0,parseInt(val('lq'+r.dataset.i))||0));$('#tt').textContent=t};
+  const reset=ls=>{n=0;$('#ls').innerHTML=(ls&&ls.length?ls:[null]).map(line).join('');calc()};
+  if(o)$('#om').disabled=true;fillV(o?.version_id);reset(o?.lines);
+  $('#om').onchange=()=>{fillV();reset()};
+  $('#v').oninput=calc;
+  $('#v').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){if(document.querySelectorAll('#ls tr').length>1){b.closest('tr').remove();calc()}else toast('لازم يبقى سطر واحد على الأقل',true)}};
+  $('#al').onclick=()=>$('#ls').insertAdjacentHTML('beforeend',line());
+  $('#bk').onclick=e=>{e.preventDefault();run(()=>edit?orderDetail(o.id):viewOrders())};
+  const save=ap=>run(async()=>{
+    const lines=[];document.querySelectorAll('#ls tr').forEach(r=>{const i=r.dataset.i,qy=parseInt(val('lq'+i))||0;if(qy>0)lines.push({color:val('lc'+i),size:val('ls'+i),qty:qy})});
+    if(!lines.length)throw{message:'أضف كمية واحدة على الأقل'};
+    const c={p_start:val('os')||null,p_due:val('od')||null,p_notes:val('onn')||null,p_lines:lines};
+    const id=edit?await rpc('update_production_order',{p_id:o.id,p_version:val('ov'),...c}):await rpc('create_production_order',{p_model:val('om'),p_version:val('ov'),...c,p_key:S.key});
+    if(ap){await approveOrder(id)}else{toast(edit?'تم حفظ التعديلات':'تم حفظ المسودة');await orderDetail(id)}
+  });
+  $('#sv').onclick=()=>save(false);if($('#ap'))$('#ap').onclick=()=>save(true);
+}
+async function orderDetail(id){
+  const o=await q(sb.from('production_orders_v').select('*').eq('id',id).single());
+  const[lines,mats]=await Promise.all([q(sb.from('production_order_lines').select('color,size,qty').eq('order_id',id).order('color')),q(sb.from('production_order_materials').select('*').eq('order_id',id).order('name'))]);
+  const cs=can('costs.view')?await q(sb.from('production_order_costs').select('estimated').eq('order_id',id)):[],est=cs[0]?.estimated;
+  const live=['approved','in_progress'].includes(o.status),short=mats.some(m=>m.shortage_qty>0);
+  V(`<a href="#" class="back" id="bk">← كل الأوامر</a>${ph(esc(o.code)+' <span class="tag '+OST[o.status][1]+'">'+OST[o.status][0]+'</span>'+(late(o)?' <span class="tag bd">متأخر</span>':''),esc(o.model_name)+' ('+esc(o.model_code)+') · إصدار '+o.version_no+' · بداية '+o.start_date+(o.due_date?' · تسليم '+o.due_date:''),`${o.status==='draft'&&can('orders.approve')?'<button class="btn" id="oa">اعتماد وحجز الخامات</button>':''}${o.status==='draft'&&can('orders.create')?'<button class="btn sec" id="oe">تعديل</button>':''}${live&&short&&can('orders.approve')?'<button class="btn sec" id="orf">تحديث الحجز</button>':''}${['draft','approved','in_progress'].includes(o.status)&&can('orders.cancel')?'<button class="btn dng" id="ox">إلغاء الأمر</button>':''}`)}
+  <div class="grid" style="margin-bottom:16px"><div class="stat"><span>إجمالي القطع</span><b>${o.total_qty}</b></div>${est?`<div class="stat"><span>تكلفة الوحدة التقديرية</span><b class="num">${money(est.per_unit.total)}</b></div><div class="stat"><span>إجمالي التكلفة التقديرية</span><b class="num">${money(est.total)}</b></div>`:''}${short?'<div class="stat wn"><span>عجز في الخامات</span><b>يوجد</b></div>':''}</div>
+  ${o.notes?`<p class="mt">ملاحظات: ${esc(o.notes)}</p>`:''}${o.cancel_reason?`<p class="mt">سبب الإلغاء: ${esc(o.cancel_reason)}</p>`:''}
+  <div class="card"><h2>الكميات</h2><div class="tw"><table><thead><tr><th>اللون</th><th>المقاس</th><th>الكمية</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${esc(l.color)||'—'}</td><td>${esc(l.size)||'—'}</td><td class="num">${l.qty}</td></tr>`).join('')}</tbody></table></div></div>
+  ${mats.length?`<div class="card"><h2>الخامات المطلوبة</h2><div class="tw"><table><thead><tr><th>الخامة</th><th>المطلوب</th><th>المحجوز</th><th>المصروف</th><th>العجز</th><th></th></tr></thead><tbody>${mats.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td class="num">${qty(m.required_qty)} ${esc(m.unit)}</td><td class="num">${qty(m.reserved_qty)}</td><td class="num">${qty(m.issued_qty)}</td><td class="num">${m.shortage_qty>0?'<span class="tag wn">'+qty(m.shortage_qty)+'</span>':'—'}</td><td class="acts">${can('stock.issue')&&['approved','in_progress'].includes(o.status)&&m.required_qty-m.issued_qty>0?`<button class="btn sm" data-is="${m.material_id}">صرف</button>`:''}${can('stock.issue')&&m.issued_qty>0&&o.status!=='completed'?`<button class="btn ghost sm" data-rt="${m.material_id}">إرجاع</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="mt">الحجز لا يخصم من المخزن. الخصم يتم عند الصرف الفعلي بالدفعة الأقدم أولًا.</p></div>`:''}`);
+  $('#bk').onclick=e=>{e.preventDefault();run(viewOrders)};
+  const again=()=>run(()=>orderDetail(id));
+  if($('#oa'))$('#oa').onclick=()=>run(()=>approveOrder(id));
+  if($('#oe'))$('#oe').onclick=()=>run(()=>orderForm({...o,lines}));
+  if($('#orf'))$('#orf').onclick=()=>run(async()=>{await rpc('refresh_order_reservations',{p_id:id});toast('تم تحديث الحجز بالمتاح');await orderDetail(id)});
+  if($('#ox'))$('#ox').onclick=()=>askWhy('إلغاء أمر التشغيل؟ يُفك حجز الخامات ويبقى الأمر في السجل. لو صُرفت خامات لازم ترجعها أولًا.','إلغاء الأمر',async r=>{await rpc('cancel_production_order',{p_id:id,p_reason:r});toast('تم إلغاء الأمر');await orderDetail(id)});
+  document.querySelectorAll('[data-is]').forEach(b=>b.onclick=()=>run(async()=>{
+    const m=mats.find(x=>x.material_id===b.dataset.is);let bt=[];
+    if(can('stock.pick_batch')){try{bt=await q(sb.from('material_batches').select('id,batch_no,received_at,qty_remaining').eq('material_id',m.material_id).gt('qty_remaining',0).order('received_at'))}catch(e){}}
+    dlg(`صرف: ${esc(m.name)}`,`<p class="mt">المتبقي المطلوب: <b>${qty(m.required_qty-m.issued_qty)} ${esc(m.unit)}</b></p><div class="fg">${fld('الكمية المصروفة','qty',qty(m.required_qty-m.issued_qty).replace(/,/g,''),'type="number" min="0" step="0.001"')}${bt.length?selN('الدفعة','batch',[['','الأقدم أولًا (تلقائي)'],...bt.map(x=>[x.id,'دفعة '+x.batch_no+' · '+x.received_at+' · متبقي '+qty(x.qty_remaining)])]):''}</div>`,'تأكيد الصرف',async f=>{
+      if(!(parseFloat(f.qty)>0))throw{message:'اكتب كمية أكبر من صفر'};
+      await rpc('issue_to_order',{p_order:id,p_material:m.material_id,p_qty:parseFloat(f.qty),p_batch:f.batch||null});toast('تم الصرف وخصمه من المخزن');await orderDetail(id)});
+  }));
+  document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{const m=mats.find(x=>x.material_id===b.dataset.rt);
+    dlg(`إرجاع للمخزن: ${esc(m.name)}`,`<p class="mt">المصروف لهذا الأمر: <b>${qty(m.issued_qty)} ${esc(m.unit)}</b></p><div class="fg">${fld('الكمية المرتجعة','qty','','type="number" min="0" step="0.001"')}${fld('ملاحظة','note')}</div>`,'تأكيد الإرجاع',async f=>{
+      if(!(parseFloat(f.qty)>0))throw{message:'اكتب كمية أكبر من صفر'};
+      await rpc('return_from_order',{p_order:id,p_material:m.material_id,p_qty:parseFloat(f.qty),p_note:f.note||null});toast('تم الإرجاع للمخزن');await orderDetail(id)})});
+}
+
+/* ---------- المستخدمون ---------- */
+async function viewUsers(){
+  const[us,roles]=await Promise.all([q(sb.from('profiles').select('id,full_name,active,role_id,created_at').order('created_at')),q(sb.from('roles').select('id,name').order('name'))]);
+  V(`${ph('المستخدمون والصلاحيات','حدد دور كل موظف ثم فعّل حسابه. الموظف الجديد لا يرى شيئًا قبل التفعيل.')}
+  <div class="card"><div class="tw"><table><thead><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th></th></tr></thead><tbody>${us.map(u=>`<tr><td><b>${esc(u.full_name||'بدون اسم')}</b></td><td>${sel('r'+u.id,[['','— اختر الدور —'],...roles.map(r=>[r.id,r.name])],u.role_id||'')}</td><td><label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="a${u.id}" ${u.active?'checked':''} style="width:22px;min-height:22px">مفعّل</label></td><td class="acts"><button class="btn sec sm" data-id="${u.id}">حفظ</button></td></tr>`).join('')}</tbody></table></div></div>`);
+  document.querySelectorAll('td button').forEach(b=>b.onclick=()=>run(async()=>{
+    const id=b.dataset.id,role=val('r'+id)||null,active=$('#a'+id).checked;
+    if(active&&!role)throw{message:'اختر دورًا قبل تفعيل المستخدم'};
+    await q(sb.from('profiles').update({role_id:role,active}).eq('id',id));toast('تم حفظ المستخدم');
+  }));
+}
+run(boot);
+</script>
+</body>
+</html>
